@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>WOO Vendas - Bónus e Metas</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --woo-mint: #25D366;
+  --woo-mint-dark: #1DAE55;
+  --woo-mint-light: #7EEFB2;
+  --woo-yellow: #EEC300;
+  --woo-yellow-dark: #D4A800;
+  --woo-black: #231F20;
+  --woo-black-light: #3A3538;
+  --woo-white: #FFFFFF;
+  --woo-gray: #F5F5F5;
+  --woo-success: #25D366;
+  --woo-warning: #EEC300;
+  --woo-danger: #ef4444;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--woo-white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animações otimizadas */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1s infinite;
+  border-radius: 12px;
+}
+
+/* Header */
+header {
+  background: var(--woo-white);
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 2px solid var(--woo-mint);
+}
+
+.switch-user-btn {
+  background: linear-gradient(135deg, var(--woo-mint), var(--woo-mint-dark));
+  border: none;
+  padding: 8px 14px;
+  border-radius: 30px;
+  color: var(--woo-white);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.switch-user-btn:active {
+  transform: scale(0.96);
+}
+
+.current-user {
+  background: var(--woo-gray);
+  padding: 6px 14px;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--woo-black);
+}
+
+/* Navigation */
+nav {
+  display: flex;
+  background: var(--woo-white);
+  padding: 8px 12px;
+  gap: 6px;
+  position: sticky;
+  top: 64px;
+  z-index: 99;
+  border-bottom: 1px solid #eee;
+}
+
+nav button {
+  flex: 1;
+  background: none;
+  border: none;
+  font-size: 13px;
+  padding: 10px 6px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--woo-black-light);
+}
+
+nav button.active {
+  background: var(--woo-mint);
+  color: var(--woo-white);
+  transform: scale(0.98);
+}
+
+/* Cards */
+.card {
+  background: var(--woo-white);
+  margin: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.02);
+  animation: fadeInUp 0.3s ease-out;
+  will-change: transform, opacity;
+  border: 1px solid #f0f0f0;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+.stat-card {
+  background: var(--woo-white);
+  border-radius: 20px;
+  padding: 16px;
+  text-align: center;
+  transition: all 0.2s ease;
+  animation: fadeInUp 0.3s ease-out;
+  border: 1px solid #f0f0f0;
+}
+
+.stat-card:active {
+  transform: scale(0.98);
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--woo-mint);
+  margin: 8px 0;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--woo-black-light);
+}
+
+/* Progress Bar */
+.progress-bar {
+  background: #e2e8f0;
+  border-radius: 10px;
+  height: 8px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, var(--woo-mint), var(--woo-yellow));
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+/* Bonus Card */
+.bonus-card {
+  background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+  border-left: 4px solid var(--woo-yellow);
+}
+
+/* Inputs */
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 6px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  border: 1.5px solid #e2e8f0;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  outline: none;
+  background: var(--woo-white);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--woo-mint);
+  box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
+}
+
+/* Botões com estados visuais */
+.btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  margin-top: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--woo-mint), var(--woo-mint-dark));
+  color: var(--woo-white);
+}
+
+.btn-primary.active, .btn-primary:active {
+  background: var(--woo-mint-dark);
+  transform: scale(0.98);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, var(--woo-mint), var(--woo-mint-dark));
+  color: var(--woo-white);
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, var(--woo-yellow), var(--woo-yellow-dark));
+  color: var(--woo-black);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--woo-mint);
+  color: var(--woo-mint-dark);
+  transition: all 0.2s ease;
+}
+
+.btn-outline.active {
+  background: var(--woo-mint);
+  color: var(--woo-white);
+  transform: scale(0.98);
+}
+
+.btn-outline:active {
+  transform: scale(0.97);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+}
+
+.btn-small {
+  padding: 8px 12px;
+  font-size: 12px;
+  width: auto;
+  display: inline-block;
+  margin: 5px;
+}
+
+/* Row 2 columns */
+.row-2cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  background: var(--woo-black);
+  color: var(--woo-white);
+  padding: 12px 20px;
+  border-radius: 50px;
+  animation: slideInRight 0.3s ease-out;
+  z-index: 1000;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeInUp 0.2s ease;
+}
+
+.modal-content {
+  background: var(--woo-white);
+  border-radius: 24px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--woo-black-light);
+}
+
+/* Lista de vendas */
+.venda-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Região Card */
+.regiao-card {
+  background: var(--woo-white);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #f0f0f0;
+  transition: all 0.2s ease;
+}
+
+.regiao-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.regiao-nome {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--woo-mint-dark);
+}
+
+.regiao-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px 0;
+}
+
+.regiao-stat {
+  text-align: center;
+  flex: 1;
+}
+
+.regiao-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--woo-black);
+}
+
+.regiao-stat-label {
+  font-size: 10px;
+  color: var(--woo-black-light);
+}
+
+/* Funcionário Card */
+.funcionario-card {
+  background: var(--woo-white);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #f0f0f0;
+}
+
+.funcionario-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.funcionario-nome {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--woo-black);
+}
+
+.funcionario-info {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--woo-black-light);
+}
+
+/* Login Screen */
+.login-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, var(--woo-mint) 0%, var(--woo-mint-dark) 100%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-container {
+  background: var(--woo-white);
+  border-radius: 32px;
+  padding: 32px 24px;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+
+.login-container h2 {
+  color: var(--woo-mint-dark);
+  margin-bottom: 20px;
+  font-size: 28px;
+}
+
+.woo-logo {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+
+.vendedor-btn {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, var(--woo-mint), var(--woo-mint-dark));
+  color: var(--woo-white);
+}
+
+.vendedor-btn:active {
+  transform: scale(0.97);
+}
+
+.pin-input {
+  width: 100%;
+  padding: 14px;
+  font-size: 20px;
+  text-align: center;
+  letter-spacing: 6px;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  margin: 15px 0;
+}
+
+/* Meta item */
+.meta-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.meta-valor {
+  font-weight: 700;
+  color: var(--woo-mint-dark);
+}
+
+/* Woo badge */
+.woo-badge {
+  display: inline-block;
+  background: var(--woo-yellow);
+  color: var(--woo-black);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  
+  .row-2cols {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  
+  nav button {
+    font-size: 11px;
+    padding: 8px 4px;
+  }
+  
+  .card {
+    margin: 10px;
+    padding: 14px;
+  }
+  
+  .stat-value {
+    font-size: 28px;
+  }
+  
+  .regiao-stats {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .funcionario-info {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+/* Scroll suave */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Botão selecionado com destaque */
+.btn-selected {
+  background: var(--woo-mint);
+  color: white;
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.3);
+}
+</style>
+</head>
+
+<body>
+<div id="app"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, updateDoc, doc, deleteDoc, query, where, enableIndexedDbPersistence, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyBk0PZ7m8Cv5JcO7rJgT3xYkQpLmNvR2sU",
+  authDomain: "vendas-woo.firebaseapp.com",
+  projectId: "vendas-woo",
+  storageBucket: "vendas-woo.firebasestorage.app",
+  messagingSenderId: "123456789012",
+  appId: "1:123456789012:web:abc123def456ghi789j0"
+};
+
+const appFirebase = initializeApp(firebaseConfig);
+const db = getFirestore(appFirebase);
+
+enableIndexedDbPersistence(db).catch((err) => {
+  console.log("Persistência offline não disponível:", err);
+});
+
+// Vendedores padrão
+const VENDEDORES_PADRAO = {
+  joao: { id: 'joao', nome: 'João Silva', pin: '1234', tipo: 'vendedor', ativo: true },
+  maria: { id: 'maria', nome: 'Maria Santos', pin: '5678', tipo: 'vendedor', ativo: true },
+  admin: { id: 'admin', nome: 'Administrador', pin: '0000', tipo: 'admin', ativo: true }
+};
+
+// Configurações padrão
+let CONFIGURACOES = {
+  bonusFibra: {
+    meta10: { fibras: 10, bonus: 200, ativo: true },
+    meta20: { fibras: 20, bonus: 500, ativo: true }
+  },
+  percentagensSalario: [
+    { min: 0, max: 70, salario: 750 },
+    { min: 71, max: 80, salario: 850 },
+    { min: 81, max: 90, salario: 950 },
+    { min: 91, max: 100, salario: 1050 },
+    { min: 101, max: 110, salario: 1150 }
+  ],
+  metaChipsMensal: 500
+};
+
+let currentUser = null;
+let currentTab = 'dashboard';
+let vendedoresList = { ...VENDEDORES_PADRAO };
+let currentCleanup = null;
+let regioesList = [];
+
+// Carregar configurações
+async function carregarConfiguracoes() {
+  try {
+    const configSnap = await getDocs(collection(db, "configuracoes"));
+    if (configSnap.empty) {
+      await setDoc(doc(db, "configuracoes", "sistema"), CONFIGURACOES);
+    } else {
+      configSnap.forEach(doc => {
+        if (doc.id === "sistema") {
+          CONFIGURACOES = { ...CONFIGURACOES, ...doc.data() };
+        }
+      });
+    }
+  } catch (error) {
+    console.error("Erro ao carregar configurações:", error);
+  }
+}
+
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `${type === 'success' ? '✅' : '⚠️'} ${message}`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+function calcularBonus(fibrasInstaladas, chipsVendidos) {
+  let bonusTotal = 0;
+  let bonusAlcancados = [];
+  
+  if (CONFIGURACOES.bonusFibra.meta10.ativo && fibrasInstaladas >= 10) {
+    const bonus = CONFIGURACOES.bonusFibra.meta10.bonus + chipsVendidos;
+    bonusTotal += bonus;
+    bonusAlcancados.push({ meta: "10 Fibras", valor: bonus });
+  }
+  
+  if (CONFIGURACOES.bonusFibra.meta20.ativo && fibrasInstaladas >= 20) {
+    const bonus = CONFIGURACOES.bonusFibra.meta20.bonus + chipsVendidos;
+    bonusTotal += bonus;
+    bonusAlcancados.push({ meta: "20 Fibras", valor: bonus });
+  }
+  
+  return { bonusTotal, bonusAlcancados };
+}
+
+function calcularSalarioPorPercentagem(percentagem) {
+  for (const nivel of CONFIGURACOES.percentagensSalario) {
+    if (percentagem >= nivel.min && percentagem <= nivel.max) {
+      return nivel.salario;
+    }
+  }
+  return CONFIGURACOES.percentagensSalario[0]?.salario || 750;
+}
+
+// Calcular percentagem baseada nas regiões
+function calcularPercentagemPorRegioes(chipsVendidosMes) {
+  let metaTotal = 0;
+  regioesList.forEach(regiao => {
+    if (regiao.ativo !== false) {
+      metaTotal += (regiao.metaDiaria || 0) * (regiao.dias || 0);
+    }
+  });
+  
+  if (metaTotal === 0) return 0;
+  return (chipsVendidosMes / metaTotal) * 100;
+}
+
+// Dashboard
+function renderDashboard() {
+  const content = document.getElementById('main-content');
+  if (!content) return;
+  
+  content.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="skeleton" style="height:80px"></div></div>
+      <div class="stat-card"><div class="skeleton" style="height:80px"></div></div>
+    </div>
+  `;
+  
+  const qVendas = currentUser.tipo === 'admin' 
+    ? collection(db, "cartoes")
+    : query(collection(db, "cartoes"), where("vendedor", "==", currentUser.id));
+  
+  const qFibra = currentUser.tipo === 'admin'
+    ? collection(db, "fibra")
+    : query(collection(db, "fibra"), where("vendedor", "==", currentUser.id));
+  
+  let chipsVendidosMes = 0;
+  let fibrasInstaladas = 0;
+  
+  const unsubscribeVendas = onSnapshot(qVendas, (snap) => {
+    const now = new Date();
+    const mesAtual = now.getMonth();
+    const anoAtual = now.getFullYear();
+    
+    chipsVendidosMes = 0;
+    snap.forEach(doc => {
+      const venda = doc.data();
+      const dataVenda = venda.dataCompleta ? new Date(venda.dataCompleta) : new Date();
+      if (dataVenda.getMonth() === mesAtual && dataVenda.getFullYear() === anoAtual) {
+        chipsVendidosMes += Number(venda.quantidade || 0);
+      }
+    });
+    updateDashboardUI();
+  });
+  
+  const unsubscribeFibra = onSnapshot(qFibra, (snap) => {
+    fibrasInstaladas = 0;
+    snap.forEach(doc => {
+      if (doc.data().status === 'Instalado') fibrasInstaladas++;
+    });
+    updateDashboardUI();
+  });
+  
+  // Carregar regiões para calcular meta
+  onSnapshot(collection(db, "regioes"), (snap) => {
+    regioesList = [];
+    snap.forEach(doc => {
+      regioesList.push({ id: doc.id, ...doc.data() });
+    });
+    updateDashboardUI();
+  });
+  
+  function updateDashboardUI() {
+    const percentagem = calcularPercentagemPorRegioes(chipsVendidosMes);
+    const salarioBase = calcularSalarioPorPercentagem(percentagem);
+    const bonusCalc = calcularBonus(fibrasInstaladas, chipsVendidosMes);
+    const salarioTotal = salarioBase + bonusCalc.bonusTotal;
+    
+    let metaTotal = 0;
+    regioesList.forEach(regiao => {
+      if (regiao.ativo !== false) {
+        metaTotal += (regiao.metaDiaria || 0) * (regiao.dias || 0);
+      }
+    });
+    
+    content.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">${chipsVendidosMes}</div>
+          <div class="stat-label">📱 Chips Vendidos</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${Math.min(percentagem, 110)}%"></div>
+          </div>
+          <div class="stat-label">Meta Total: ${metaTotal} (${percentagem.toFixed(1)}%)</div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-value">${fibrasInstaladas}</div>
+          <div class="stat-label">🌐 Fibras Instaladas</div>
+          <div class="stat-label">🎯 Meta 10: ${CONFIGURACOES.bonusFibra.meta10.ativo ? '✅' : '❌'}</div>
+          <div class="stat-label">🎯 Meta 20: ${CONFIGURACOES.bonusFibra.meta20.ativo ? '✅' : '❌'}</div>
+        </div>
+        
+        <div class="stat-card bonus-card">
+          <div class="stat-value">${percentagem.toFixed(1)}%</div>
+          <div class="stat-label">📊 Percentagem da Meta</div>
+          <div class="stat-label">💰 Salário Base: €${salarioBase}</div>
+        </div>
+        
+        <div class="stat-card bonus-card">
+          <div class="stat-value">€${bonusCalc.bonusTotal}</div>
+          <div class="stat-label">💳 Cartão Dá (Bónus)</div>
+          ${bonusCalc.bonusAlcancados.map(b => `<div class="stat-label">✓ ${b.meta}: +€${b.valor}</div>`).join('')}
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-value">€${salarioTotal}</div>
+          <div class="stat-label">💰 Salário Total do Mês</div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h3>📊 Tabela de Percentagem <span class="woo-badge">WOO</span></h3>
+        <div id="tabelaPercentagens"></div>
+      </div>
+    `;
+    
+    const tabelaDiv = document.getElementById('tabelaPercentagens');
+    if (tabelaDiv) {
+      tabelaDiv.innerHTML = CONFIGURACOES.percentagensSalario.map(nivel => `
+        <div class="meta-item">
+          <span>${nivel.min}% - ${nivel.max}%</span>
+          <span class="meta-valor">€${nivel.salario}</span>
+        </div>
+      `).join('');
+    }
+  }
+  
+  return () => {
+    unsubscribeVendas();
+    unsubscribeFibra();
+  };
+}
+
+// Vendas - Atualizado com 100GB e Ilimitado
+function renderVendas() {
+  const content = document.getElementById('main-content');
+  let planoAtual = "100GB";
+  let pagamentoAtual = "Dinheiro";
+  
+  content.innerHTML = `
+    <div class="card">
+      <h3>📱 Registrar Venda de Chip <span class="woo-badge">WOO</span></h3>
+      <input type="number" id="qtd" placeholder="Quantidade" value="1">
+      
+      <label>📡 Plano:</label>
+      <div class="row-2cols">
+        <button id="btn100GB" onclick="app.setPlano('100GB')" class="btn btn-outline">100GB</button>
+        <button id="btnIlimitado" onclick="app.setPlano('Ilimitado')" class="btn btn-outline">Ilimitado</button>
+      </div>
+      
+      <label>💵 Pagamento:</label>
+      <div class="row-2cols">
+        <button id="btnDinheiro" onclick="app.setPagamento('Dinheiro')" class="btn btn-outline">💵 Dinheiro</button>
+        <button id="btnMultibanco" onclick="app.setPagamento('Multibanco')" class="btn btn-outline">💳 Multibanco</button>
+      </div>
+      
+      <button class="btn btn-success" onclick="app.addVenda()">💰 Registrar Venda</button>
+    </div>
+    
+    <div class="card">
+      <h3>📋 Últimas Vendas</h3>
+      <div id="vendasList"></div>
+    </div>
+  `;
+  
+  // Destacar botão inicial
+  document.getElementById('btn100GB')?.classList.add('active');
+  document.getElementById('btnDinheiro')?.classList.add('active');
+  
+  const q = currentUser.tipo === 'admin' 
+    ? collection(db, "cartoes")
+    : query(collection(db, "cartoes"), where("vendedor", "==", currentUser.id));
+  
+  onSnapshot(q, (snap) => {
+    const lista = document.getElementById("vendasList");
+    if (!lista) return;
+    
+    if (snap.empty) {
+      lista.innerHTML = '<div class="stat-label" style="text-align:center;padding:20px;">Nenhuma venda registrada</div>';
+      return;
+    }
+    
+    let html = '';
+    snap.forEach(docSnap => {
+      const v = docSnap.data();
+      html += `
+        <div class="venda-item">
+          <div>📱 ${v.quantidade} chip(s) - ${v.plano}</div>
+          <div style="text-align:right;">
+            <div>${v.pagamento}</div>
+            <small style="color:#888">${v.data || new Date().toLocaleDateString('pt-PT')}</small>
+          </div>
+        </div>
+      `;
+    });
+    lista.innerHTML = html;
+  });
+  
+  window.setPlano = (plano) => {
+    planoAtual = plano;
+    document.getElementById('btn100GB')?.classList.remove('active');
+    document.getElementById('btnIlimitado')?.classList.remove('active');
+    if (plano === '100GB') document.getElementById('btn100GB')?.classList.add('active');
+    else document.getElementById('btnIlimitado')?.classList.add('active');
+  };
+  
+  window.setPagamento = (pagamento) => {
+    pagamentoAtual = pagamento;
+    document.getElementById('btnDinheiro')?.classList.remove('active');
+    document.getElementById('btnMultibanco')?.classList.remove('active');
+    if (pagamento === 'Dinheiro') document.getElementById('btnDinheiro')?.classList.add('active');
+    else document.getElementById('btnMultibanco')?.classList.add('active');
+  };
+  
+  window.addVenda = async () => {
+    const qtd = document.getElementById("qtd")?.value;
+    if (!qtd || qtd <= 0) {
+      showToast("Quantidade inválida!", "error");
+      return;
+    }
+    
+    try {
+      await addDoc(collection(db, "cartoes"), {
+        quantidade: Number(qtd),
+        plano: planoAtual,
+        pagamento: pagamentoAtual,
+        vendedor: currentUser.id,
+        vendedorNome: currentUser.nome,
+        data: new Date().toLocaleDateString('pt-PT'),
+        dataCompleta: new Date().toISOString(),
+        mes: new Date().getMonth() + 1,
+        ano: new Date().getFullYear(),
+        createdAt: new Date()
+      });
+      showToast(`✅ ${qtd} chip(s) vendido(s)!`);
+      document.getElementById("qtd").value = "1";
+    } catch (error) {
+      showToast("Erro ao registrar venda!", "error");
+    }
+  };
+}
+
+// Fibra com função de editar status
+function renderFibra() {
+  const content = document.getElementById('main-content');
+  content.innerHTML = `
+    <div class="card">
+      <h3>🌐 Solicitar Fibra WOO <span class="woo-badge">ERA QUE FALTAVA</span></h3>
+      <input id="fibraNome" placeholder="Nome do Cliente">
+      <input id="fibraContato" placeholder="WhatsApp">
+      <input id="fibraMorada" placeholder="Morada">
+      <input id="fibraCp" placeholder="Código Postal">
+      <button class="btn btn-primary" onclick="app.addFibra()">📝 Solicitar</button>
+    </div>
+    <div class="card">
+      <h3>📋 Solicitações <span class="woo-badge">Clique para editar status</span></h3>
+      <div id="fibraList"></div>
+    </div>
+  `;
+  
+  const q = currentUser.tipo === 'admin'
+    ? collection(db, "fibra")
+    : query(collection(db, "fibra"), where("vendedor", "==", currentUser.id));
+  
+  onSnapshot(q, (snap) => {
+    const lista = document.getElementById("fibraList");
+    if (!lista) return;
+    
+    if (snap.empty) {
+      lista.innerHTML = '<div class="stat-label" style="text-align:center;padding:20px;">Nenhuma solicitação</div>';
+      return;
+    }
+    
+    let html = '';
+    snap.forEach(docSnap => {
+      const f = docSnap.data();
+      const id = docSnap.id;
+      const statusAtual = f.status || 'Solicitado';
+      
+      html += `
+        <div class="regiao-card">
+          <div class="regiao-header">
+            <span class="regiao-nome">${f.nome || 'Sem nome'}</span>
+            <span style="background:${statusAtual === 'Instalado' ? '#25D366' : statusAtual === 'Cancelado' ? '#ef4444' : '#EEC300'}; color:${statusAtual === 'Instalado' ? 'white' : statusAtual === 'Cancelado' ? 'white' : '#231F20'}; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600;">
+              ${statusAtual === 'Instalado' ? '✅ Instalado' : statusAtual === 'Cancelado' ? '❌ Cancelado' : '⏳ Pendente'}
+            </span>
+          </div>
+          <p><strong>📞</strong> ${f.contato || '-'}</p>
+          <p><strong>📍</strong> ${f.morada || '-'} ${f.cp || ''}</p>
+          <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+            ${statusAtual !== 'Instalado' ? `<button class="btn btn-success btn-small" onclick="app.atualizarStatusFibra('${id}', 'Instalado')">✅ Marcar Instalado</button>` : ''}
+            ${statusAtual !== 'Cancelado' ? `<button class="btn btn-danger btn-small" onclick="app.atualizarStatusFibra('${id}', 'Cancelado')">❌ Cancelar</button>` : ''}
+            ${statusAtual === 'Cancelado' ? `<button class="btn btn-primary btn-small" onclick="app.atualizarStatusFibra('${id}', 'Solicitado')">🔄 Reativar</button>` : ''}
+          </div>
+        </div>
+      `;
+    });
+    lista.innerHTML = html;
+  });
+  
+  window.addFibra = async () => {
+    const nome = document.getElementById("fibraNome")?.value;
+    const contato = document.getElementById("fibraContato")?.value;
+    if (!nome || !contato) {
+      showToast("Preencha nome e contacto!", "error");
+      return;
+    }
+    await addDoc(collection(db, "fibra"), {
+      nome, contato,
+      morada: document.getElementById("fibraMorada")?.value || '',
+      cp: document.getElementById("fibraCp")?.value || '',
+      status: "Solicitado",
+      vendedor: currentUser.id,
+      vendedorNome: currentUser.nome,
+      createdAt: new Date()
+    });
+    showToast("✅ Solicitação enviada!");
+    document.getElementById("fibraNome").value = "";
+    document.getElementById("fibraContato").value = "";
+    document.getElementById("fibraMorada").value = "";
+    document.getElementById("fibraCp").value = "";
+  };
+  
+  window.atualizarStatusFibra = async (id, novoStatus) => {
+    await updateDoc(doc(db, "fibra", id), { status: novoStatus });
+    const mensagem = novoStatus === 'Instalado' ? 'Fibra instalada!' : novoStatus === 'Cancelado' ? 'Solicitação cancelada!' : 'Solicitação reativada!';
+    showToast(`✅ ${mensagem}`);
+  };
+}
+
+// Regiões
+function renderRegioes() {
+  const content = document.getElementById('main-content');
+  let editId = null;
+  
+  content.innerHTML = `
+    <div class="card">
+      <h3>📍 Adicionar/Editar Região <span class="woo-badge">WOO</span></h3>
+      <input type="text" id="regiaoNome" placeholder="Nome da Região (ex: Lisboa, Porto)">
+      <input type="number" id="regiaoMeta" placeholder="Meta Diária de Chips">
+      <input type="number" id="regiaoDias" placeholder="Dias Trabalhados no Mês">
+      <button class="btn btn-primary" id="btnSalvarRegiao">➕ Adicionar Região</button>
+    </div>
+    
+    <div class="card">
+      <h3>📋 Regiões Cadastradas</h3>
+      <div id="regioesList"></div>
+    </div>
+  `;
+  
+  const unsubscribe = onSnapshot(collection(db, "regioes"), (snap) => {
+    const lista = document.getElementById("regioesList");
+    if (!lista) return;
+    
+    if (snap.empty) {
+      lista.innerHTML = '<div class="stat-label" style="text-align:center;padding:20px;">Nenhuma região cadastrada</div>';
+      return;
+    }
+    
+    let html = '';
+    snap.forEach(docSnap => {
+      const r = docSnap.data();
+      const id = docSnap.id;
+      const totalMeta = (r.metaDiaria || 0) * (r.dias || 0);
+      
+      html += `
+        <div class="regiao-card">
+          <div class="regiao-header">
+            <span class="regiao-nome">📍 ${r.nome || 'Sem nome'}</span>
+            <span class="woo-badge">${r.ativo !== false ? 'Ativo' : 'Inativo'}</span>
+          </div>
+          <div class="regiao-stats">
+            <div class="regiao-stat">
+              <div class="regiao-stat-value">${r.metaDiaria || 0}</div>
+              <div class="regiao-stat-label">Meta Diária</div>
+            </div>
+            <div class="regiao-stat">
+              <div class="regiao-stat-value">${r.dias || 0}</div>
+              <div class="regiao-stat-label">Dias</div>
+            </div>
+            <div class="regiao-stat">
+              <div class="regiao-stat-value">${totalMeta}</div>
+              <div class="regiao-stat-label">Meta Total</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-small" onclick="app.editarRegiao('${id}', '${r.nome}', ${r.metaDiaria}, ${r.dias})">✏️ Editar</button>
+            <button class="btn btn-warning btn-small" onclick="app.toggleRegiaoStatus('${id}', ${!r.ativo})">${r.ativo !== false ? '🔴 Desativar' : '🟢 Ativar'}</button>
+            <button class="btn btn-danger btn-small" onclick="app.excluirRegiao('${id}')">🗑️ Excluir</button>
+          </div>
+        </div>
+      `;
+    });
+    lista.innerHTML = html;
+  });
+  
+  window.salvarRegiao = async () => {
+    const nome = document.getElementById("regiaoNome")?.value;
+    const metaDiaria = Number(document.getElementById("regiaoMeta")?.value);
+    const dias = Number(document.getElementById("regiaoDias")?.value);
+    
+    if (!nome || !metaDiaria || !dias) {
+      showToast("Preencha todos os campos!", "error");
+      return;
+    }
+    
+    if (editId) {
+      await updateDoc(doc(db, "regioes", editId), { nome, metaDiaria, dias, ativo: true });
+      showToast("✅ Região atualizada!");
+      editId = null;
+      document.getElementById("btnSalvarRegiao").innerHTML = "➕ Adicionar Região";
+    } else {
+      await addDoc(collection(db, "regioes"), { nome, metaDiaria, dias, ativo: true });
+      showToast("✅ Região adicionada!");
+    }
+    
+    document.getElementById("regiaoNome").value = "";
+    document.getElementById("regiaoMeta").value = "";
+    document.getElementById("regiaoDias").value = "";
+  };
+  
+  window.editarRegiao = (id, nome, metaDiaria, dias) => {
+    editId = id;
+    document.getElementById("regiaoNome").value = nome;
+    document.getElementById("regiaoMeta").value = metaDiaria;
+    document.getElementById("regiaoDias").value = dias;
+    document.getElementById("btnSalvarRegiao").innerHTML = "✏️ Atualizar Região";
+    document.getElementById("regiaoNome").scrollIntoView({ behavior: 'smooth' });
+  };
+  
+  window.toggleRegiaoStatus = async (id, ativar) => {
+    await updateDoc(doc(db, "regioes", id), { ativo: ativar });
+    showToast(ativar ? "✅ Região ativada!" : "🔴 Região desativada!");
+  };
+  
+  window.excluirRegiao = async (id) => {
+    if (confirm("Tem certeza que deseja excluir esta região?")) {
+      await deleteDoc(doc(db, "regioes", id));
+      showToast("✅ Região excluída!");
+    }
+  };
+  
+  document.getElementById("btnSalvarRegiao").onclick = () => window.salvarRegiao();
+  
+  return unsubscribe;
+}
+
+// Admin Panel - Com gestão de funcionários
+function renderAdminPanel() {
+  const content = document.getElementById('main-content');
+  
+  content.innerHTML = `
+    <div class="card">
+      <h3>👥 Gestão de Funcionários <span class="woo-badge">WOO</span></h3>
+      
+      <h4>➕ Adicionar Novo Funcionário</h4>
+      <input type="text" id="novoFuncNome" placeholder="Nome do Funcionário">
+      <input type="text" id="novoFuncId" placeholder="ID (ex: pedro, ana)">
+      <input type="password" id="novoFuncPin" placeholder="PIN (4 dígitos)" maxlength="4">
+      <button class="btn btn-primary" onclick="app.adicionarFuncionario()">➕ Adicionar Funcionário</button>
+      
+      <h4 style="margin-top: 20px;">📋 Lista de Funcionários</h4>
+      <div id="listaFuncionarios"></div>
+    </div>
+    
+    <div class="card">
+      <h3>⚙️ Configurações do Sistema <span class="woo-badge">WOO</span></h3>
+      
+      <label>🎯 Meta Base de Vendas</label>
+      <input type="number" id="metaChips" value="${CONFIGURACOES.metaChipsMensal}">
+      <small style="color:#666;">Obs: A meta real é calculada pelas regiões cadastradas</small>
+      
+      <h4>🎁 Bónus Fibra</h4>
+      <div class="row-2cols">
+        <div>
+          <label>Meta 10 Fibras (€)</label>
+          <input type="number" id="bonusMeta10" value="${CONFIGURACOES.bonusFibra.meta10.bonus}">
+          <label><input type="checkbox" id="ativoMeta10" ${CONFIGURACOES.bonusFibra.meta10.ativo ? 'checked' : ''}> Ativar meta 10 fibras</label>
+        </div>
+        <div>
+          <label>Meta 20 Fibras (€)</label>
+          <input type="number" id="bonusMeta20" value="${CONFIGURACOES.bonusFibra.meta20.bonus}">
+          <label><input type="checkbox" id="ativoMeta20" ${CONFIGURACOES.bonusFibra.meta20.ativo ? 'checked' : ''}> Ativar meta 20 fibras</label>
+        </div>
+      </div>
+      
+      <h4>📊 Tabela de Percentagens - Salário Base</h4>
+      <div id="tabelaEditavel"></div>
+      
+      <button class="btn btn-primary" onclick="app.salvarConfiguracoes()">💾 Salvar Todas Configurações</button>
+    </div>
+  `;
+  
+  // Carregar lista de funcionários
+  carregarListaFuncionarios();
+  
+  // Tabela de percentagens editável
+  const tabelaDiv = document.getElementById('tabelaEditavel');
+  let tabelaHtml = '';
+  CONFIGURACOES.percentagensSalario.forEach((nivel, index) => {
+    tabelaHtml += `
+      <div class="row-2cols" style="margin-top:8px;">
+        <input type="number" id="min${index}" value="${nivel.min}" placeholder="Mín %" style="width:100%">
+        <input type="number" id="max${index}" value="${nivel.max}" placeholder="Máx %" style="width:100%">
+        <input type="number" id="salario${index}" value="${nivel.salario}" placeholder="Salário €" style="width:100%">
+      </div>
+    `;
+  });
+  tabelaDiv.innerHTML = tabelaHtml;
+  
+  window.salvarConfiguracoes = async () => {
+    CONFIGURACOES.metaChipsMensal = Number(document.getElementById('metaChips').value);
+    CONFIGURACOES.bonusFibra.meta10.bonus = Number(document.getElementById('bonusMeta10').value);
+    CONFIGURACOES.bonusFibra.meta20.bonus = Number(document.getElementById('bonusMeta20').value);
+    CONFIGURACOES.bonusFibra.meta10.ativo = document.getElementById('ativoMeta10').checked;
+    CONFIGURACOES.bonusFibra.meta20.ativo = document.getElementById('ativoMeta20').checked;
+    
+    const novasPercentagens = [];
+    for (let i = 0; i < CONFIGURACOES.percentagensSalario.length; i++) {
+      novasPercentagens.push({
+        min: Number(document.getElementById(`min${i}`).value),
+        max: Number(document.getElementById(`max${i}`).value),
+        salario: Number(document.getElementById(`salario${i}`).value)
+      });
+    }
+    CONFIGURACOES.percentagensSalario = novasPercentagens;
+    
+    await setDoc(doc(db, "configuracoes", "sistema"), CONFIGURACOES);
+    showToast("✅ Configurações salvas!");
+  };
+}
+
+async function carregarListaFuncionarios() {
+  const listaDiv = document.getElementById('listaFuncionarios');
+  if (!listaDiv) return;
+  
+  try {
+    const vendedoresRef = collection(db, "vendedores");
+    const snapshot = await getDocs(vendedoresRef);
+    
+    if (snapshot.empty) {
+      listaDiv.innerHTML = '<div class="stat-label" style="text-align:center;padding:20px;">Nenhum funcionário cadastrado</div>';
+      return;
+    }
+    
+    let html = '';
+    snapshot.forEach(doc => {
+      const f = doc.data();
+      if (f.id !== 'admin') { // Não mostrar admin na lista de funcionários normais
+        html += `
+          <div class="funcionario-card">
+            <div class="funcionario-header">
+              <span class="funcionario-nome">👤 ${f.nome}</span>
+              <span class="woo-badge">${f.ativo !== false ? 'Ativo' : 'Inativo'}</span>
+            </div>
+            <div class="funcionario-info">
+              <span>🆔 ID: ${f.id}</span>
+              <span>🔑 PIN: ${f.pin}</span>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+              <button class="btn btn-primary btn-small" onclick="app.editarFuncionario('${f.id}', '${f.nome}', '${f.pin}')">✏️ Editar PIN</button>
+              <button class="btn btn-warning btn-small" onclick="app.toggleFuncionarioStatus('${f.id}', ${!f.ativo})">${f.ativo !== false ? '🔴 Desativar' : '🟢 Ativar'}</button>
+              <button class="btn btn-danger btn-small" onclick="app.excluirFuncionario('${f.id}')">🗑️ Excluir</button>
+            </div>
+          </div>
+        `;
+      }
+    });
+    listaDiv.innerHTML = html;
+  } catch (error) {
+    console.error("Erro ao carregar funcionários:", error);
+  }
+}
+
+window.adicionarFuncionario = async () => {
+  const nome = document.getElementById('novoFuncNome')?.value;
+  const id = document.getElementById('novoFuncId')?.value;
+  const pin = document.getElementById('novoFuncPin')?.value;
+  
+  if (!nome || !id || !pin) {
+    showToast("Preencha todos os campos!", "error");
+    return;
+  }
+  
+  if (pin.length !== 4) {
+    showToast("PIN deve ter 4 dígitos!", "error");
+    return;
+  }
+  
+  if (vendedoresList[id]) {
+    showToast("ID já existe!", "error");
+    return;
+  }
+  
+  const novoFuncionario = {
+    id, nome, pin, tipo: 'vendedor', ativo: true
+  };
+  
+  await setDoc(doc(db, "vendedores", id), novoFuncionario);
+  vendedoresList[id] = novoFuncionario;
+  
+  document.getElementById('novoFuncNome').value = '';
+  document.getElementById('novoFuncId').value = '';
+  document.getElementById('novoFuncPin').value = '';
+  
+  showToast(`✅ Funcionário ${nome} adicionado!`);
+  carregarListaFuncionarios();
+};
+
+window.editarFuncionario = async (id, nome, pinAtual) => {
+  const novoPin = prompt(`Digite o novo PIN para ${nome}:`, pinAtual);
+  if (novoPin && novoPin.length === 4) {
+    await updateDoc(doc(db, "vendedores", id), { pin: novoPin });
+    vendedoresList[id].pin = novoPin;
+    showToast(`✅ PIN de ${nome} alterado para ${novoPin}`);
+    carregarListaFuncionarios();
+  } else if (novoPin) {
+    showToast("PIN deve ter 4 dígitos!", "error");
+  }
+};
+
+window.toggleFuncionarioStatus = async (id, ativar) => {
+  await updateDoc(doc(db, "vendedores", id), { ativo: ativar });
+  vendedoresList[id].ativo = ativar;
+  showToast(ativar ? `✅ Funcionário ativado!` : `🔴 Funcionário desativado!`);
+  carregarListaFuncionarios();
+};
+
+window.excluirFuncionario = async (id) => {
+  if (confirm("Tem certeza que deseja excluir este funcionário?")) {
+    await deleteDoc(doc(db, "vendedores", id));
+    delete vendedoresList[id];
+    showToast("✅ Funcionário excluído!");
+    carregarListaFuncionarios();
+  }
+};
+
+// Carregar vendedores
+async function carregarVendedores() {
+  try {
+    const vendedoresRef = collection(db, "vendedores");
+    const snapshot = await getDocs(vendedoresRef);
+    if (snapshot.empty) {
+      for (const [key, vendedor] of Object.entries(VENDEDORES_PADRAO)) {
+        await setDoc(doc(db, "vendedores", key), vendedor);
+      }
+      vendedoresList = { ...VENDEDORES_PADRAO };
+    } else {
+      snapshot.forEach(doc => { vendedoresList[doc.id] = doc.data(); });
+    }
+  } catch (error) { console.error("Erro:", error); }
+}
+
+// Login Screen
+async function showLoginScreen() {
+  await carregarVendedores();
+  await carregarConfiguracoes();
+  
+  const appDiv = document.getElementById('app');
+  const vendedoresAtivos = Object.values(vendedoresList).filter(v => v.ativo !== false);
+  
+  let botoesVendedores = '';
+  vendedoresAtivos.forEach(v => {
+    botoesVendedores += `
+      <button class="vendedor-btn" onclick="app.login('${v.id}')">
+        ${v.id === 'admin' ? '👑' : '👤'} ${v.nome}
+        <span>🔑 ${v.pin}</span>
+      </button>
+    `;
+  });
+  
+  appDiv.innerHTML = `
+    <div class="login-screen">
+      <div class="login-container">
+        <div class="woo-logo">💚</div>
+        <h2>WOO <span style="color:var(--woo-yellow);">Vendas</span></h2>
+        <p style="color:#666; margin-bottom:20px;">era que faltava</p>
+        ${botoesVendedores}
+        <div style="margin-top:20px;">
+          <input type="password" id="pinInput" class="pin-input" placeholder="PIN" maxlength="4" inputmode="numeric">
+          <button class="btn btn-primary" onclick="app.loginWithPin()">Entrar</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.login = (userId) => {
+  currentUser = vendedoresList[userId];
+  if (currentUser && currentUser.ativo !== false) {
+    showToast(`✅ Bem-vindo, ${currentUser.nome}!`);
+    renderMainApp();
+  } else { showToast('❌ Usuário inválido!', 'error'); }
+};
+
+window.loginWithPin = () => {
+  const pin = document.getElementById('pinInput')?.value;
+  const user = Object.values(vendedoresList).find(v => v.pin === pin && v.ativo !== false);
+  if (user) { currentUser = user; showToast(`✅ Bem-vindo, ${user.nome}!`); renderMainApp(); } 
+  else { showToast('❌ PIN inválido!', 'error'); }
+};
+
+window.logout = () => { currentUser = null; showLoginScreen(); };
+
+function renderMainApp() {
+  const appDiv = document.getElementById('app');
+  appDiv.innerHTML = `
+    <header>
+      <div class="current-user">${currentUser.id === 'admin' ? '👑' : '👤'} ${currentUser.nome}${currentUser.tipo === 'admin' ? ' <span class="woo-badge">Admin</span>' : ''}</div>
+      <button class="switch-user-btn" onclick="app.logout()">🔄 Trocar</button>
+    </header>
+    <nav>
+      <button onclick="app.showTab('dashboard')" id="nav-dashboard">📊 Dashboard</button>
+      <button onclick="app.showTab('vendas')" id="nav-vendas">📱 Vendas</button>
+      <button onclick="app.showTab('fibra')" id="nav-fibra">🌐 Fibra</button>
+      <button onclick="app.showTab('regioes')" id="nav-regioes">📍 Regiões</button>
+      ${currentUser.tipo === 'admin' ? '<button onclick="app.showTab(\'admin\')" id="nav-admin">⚙️ Admin</button>' : ''}
+    </nav>
+    <div id="main-content"></div>
+  `;
+  showTab('dashboard');
+}
+
+window.showTab = (tab) => {
+  if (currentCleanup) currentCleanup();
+  
+  currentTab = tab;
+  ['dashboard', 'vendas', 'fibra', 'regioes', 'admin'].forEach(t => {
+    const btn = document.getElementById(`nav-${t}`);
+    if (btn) {
+      if (t === tab) btn.classList.add('active');
+      else btn.classList.remove('active');
+    }
+  });
+  
+  switch(tab) {
+    case 'dashboard': currentCleanup = renderDashboard(); break;
+    case 'vendas': renderVendas(); break;
+    case 'fibra': renderFibra(); break;
+    case 'regioes': currentCleanup = renderRegioes(); break;
+    case 'admin': if (currentUser.tipo === 'admin') renderAdminPanel(); else showToast("Acesso negado!", "error"); break;
+  }
+};
+
+window.app = { 
+  login: window.login, loginWithPin: window.loginWithPin, logout: window.logout, showTab: window.showTab,
+  setPlano: () => {}, setPagamento: () => {}, addVenda: () => {}, addFibra: () => {},
+  atualizarStatusFibra: () => {},
+  salvarRegiao: () => {}, editarRegiao: () => {}, toggleRegiaoStatus: () => {}, excluirRegiao: () => {},
+  adicionarFuncionario: window.adicionarFuncionario,
+  editarFuncionario: window.editarFuncionario,
+  toggleFuncionarioStatus: window.toggleFuncionarioStatus,
+  excluirFuncionario: window.excluirFuncionario,
+  salvarConfiguracoes: () => {}
+};
+
+showLoginScreen();
+</script>
+</body>
+</html>
